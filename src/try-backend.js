@@ -1,14 +1,14 @@
 /* גרסת ההתנסות: אותם כללים כמו במסד, אבל בדפדפן בלבד ועם נתונים מומצאים */
 {const K='azel.try.v1';let B=null;try{B=JSON.parse(localStorage.getItem(K))}catch(x){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(B))}catch(x){}},cp=v=>v==null?null:JSON.parse(JSON.stringify(v)),np=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('972')?'0'+d.slice(3):d};
+let live=null;const save=()=>{if(live)return;try{localStorage.setItem(K,JSON.stringify(B))}catch(x){}},cp=v=>v==null?null:JSON.parse(JSON.stringify(v)),np=p=>{const d=String(p||'').replace(/\D/g,'');return d.startsWith('972')?'0'+d.slice(3):d};
 const seed=()=>{const d=demo();B={day:D(),rev:0,docs:{},acc:{},ses:{}};for(const k of['trainers','clients','leads','meta'])for(const id in d[k]){const x=d[k][id];if(k==='trainers'&&id!=='guy')x.phone='052000000'+id.slice(1);B.docs[k+'/'+id]={v:1,r:++B.rev,d:x}}B.acc.t1={phone:'0520000001',code:'482615',f:0,l:0,last:null};save()};
 if(!B||B.day!==D())seed();
-const get=(k,id)=>B.docs[k+'/'+id]?.d,all=k=>Object.keys(B.docs).filter(x=>x.startsWith(k+'/')&&B.docs[x].d).map(x=>B.docs[x].d),set=(k,id,d)=>{const z=k+'/'+id,o=B.docs[z];B.docs[z]={v:(o?.v||0)+1,r:++B.rev,d};save()};
+const get=(k,id)=>B.docs[k+'/'+id]?.d,all=k=>Object.keys(B.docs).filter(x=>x.startsWith(k+'/')&&B.docs[x].d).map(x=>B.docs[x].d),set=(k,id,d)=>{const z=k+'/'+id,o=B.docs[z],v=(o?.v||0)+1,put=()=>{if((B.docs[z]?.v||0)<v)B.docs[z]={v,r:++B.rev,d}};if(live)return live.doc(z).set({v,j:JSON.stringify(d??null)}).then(put);put();save()};
 const feed=t=>set('meta','feed',{items:[{d:D(),h:new Date().toTimeString().slice(0,5),t},...(get('meta','feed')?.items||[])].slice(0,40)});
 const cnt=(t,m)=>all('clients').flatMap(c=>[...c.log,...(c.past||[]).flatMap(p=>p.log||[])]).filter(l=>l.t===t&&l.d.slice(0,7)===m).length+all('leads').filter(l=>l.td&&l.td.t===t&&l.td.d.slice(0,7)===m).length;
 const F={me:()=>({role:'owner',name:'גיא'}),
  pull:({since})=>({rev:B.rev,docs:Object.entries(B.docs).filter(([,x])=>x.r>since).map(([z,x])=>{const i=z.indexOf('/');return{k:z.slice(0,i),id:z.slice(i+1),v:x.v,data:x.d}})}),
- save_doc:({k,i,d,base})=>{const o=B.docs[k+'/'+i];if((o?.v||0)!==base)return{ok:false,v:o?.v||0,data:o?.d};set(k,i,d);return{ok:true,v:B.docs[k+'/'+i].v}},
+ save_doc:async({k,i,d,base})=>{const o=B.docs[k+'/'+i];if((o?.v||0)!==base)return{ok:false,v:o?.v||0,data:o?.d};await set(k,i,d);return{ok:true,v:B.docs[k+'/'+i].v}},
  issue_code:({tid})=>{const p=np(get('trainers',tid)?.phone);if(p.length<9)return{ok:false,why:'phone'};if(Object.entries(B.acc).some(([k,a])=>k!==tid&&a.phone===p))return{ok:false,why:'taken'};const c=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0');B.acc[tid]={phone:p,code:c,f:0,l:0,last:null};for(const s in B.ses)if(B.ses[s]===tid)delete B.ses[s];save();return{ok:true,code:c}},
  block_trainer:({tid})=>{delete B.acc[tid];for(const s in B.ses)if(B.ses[s]===tid)delete B.ses[s];save()},
  access_list:()=>Object.fromEntries(Object.entries(B.acc).map(([k,a])=>[k,{last:a.last,phone:a.phone}])),
@@ -20,5 +20,10 @@ const F={me:()=>({role:'owner',name:'גיא'}),
  trainer_report:({token,client,r})=>{const t=B.ses[token];if(!t)return{ok:false,why:'login'};const c=cp(get('clients',client));if(!c||c.trainer!==t)return{ok:false,why:'client'};if(c.log.some(l=>l.rid===r.rid))return{ok:true};if(!c.card||c.log.length>=c.card.size)return{ok:false,why:'full'};if(c.med==='doctor')return{ok:false,why:'doctor'};if(c.med!=='ok'&&!r.med)return{ok:false,why:'med'};if(r.d>D()||r.d<D(-14))return{ok:false,why:'date'};
   c.log.push({d:r.d,t,f:r.f,hw:r.hw||'',rid:r.rid,...(r.n?{n:r.n}:{})});c.log.sort((a,b)=>a.d.localeCompare(b.d));c.next=r.next;c.med='ok';if(+r.test>0)c.tests.push([r.d,+r.test]);set('clients',client,c);const x=get('trainers',t);feed(`${x.name} ${x.g==='f'?'ניקבה':'ניקב'} ל${c.name.split(' ')[0]} שיעור ${c.log.length} מתוך ${c.card.size}, ${['','קשה','בסדר','מצוין'][r.f]}`);return{ok:true}},
  trainer_trial:({token,lead,res})=>{const t=B.ses[token];if(!t)return{ok:false,why:'login'};const l=cp(get('leads',lead));if(!l||l.trainer!==t)return{ok:false,why:'client'};l.td={d:D(),t,r:res};if(l.trialOn>D())l.trialOn=D();set('leads',lead,l);feed(`ניסיון של ${l.who||l.name}: ${res}`);return{ok:true}}};
-const call=async(f,b={})=>cp(F[f](cp(b)))??null;
-window.AZEL_API={ready:true,on:true,rpc:call,anon:call,fromLink:()=>false,login:async()=>{},recover:async()=>{},setPassword:async()=>{},logout(){},reseed(){seed()}}}
+const call=async(f,b={})=>cp(await F[f](cp(b)))??null;
+window.AZEL_API={ready:true,on:true,rpc:call,anon:call,fromLink:()=>false,login:async()=>{},recover:async()=>{},setPassword:async()=>{},logout(){},reseed(){seed()},
+ /* שלב א: העסק האמיתי של גיא, נשמר במסד של העמוד עצמו. בלי חשבונות נוספים ובלי כניסת מאמנים */
+ async real(){const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);const db=window.claude?.use?await lim(window.claude.use('db').catch(()=>null),10000):null;if(!db)return false;
+  const N={rev:0,docs:{},acc:{},ses:{}},un=[],first=['trainers','clients','leads','meta'].map(k=>new Promise((ok,no)=>{un.push(db.collection(k).onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data(),z=k+'/'+d.id;if(typeof x.j!=='string'||(N.docs[z]?.v||0)>=x.v)return;let v;try{v=JSON.parse(x.j)}catch(q){return}N.docs[z]={v:x.v,r:++N.rev,d:v}});if(!s.metadata?.fromCache)ok(true)},no))}));
+  const r=await lim(Promise.all(first).catch(()=>null),12000);if(!r){un.forEach(u=>u());return false}live=db;B=N;this.un=un;return true},
+ demo(){(this.un||[]).forEach(u=>u());this.un=null;live=null;try{B=JSON.parse(localStorage.getItem(K))}catch(x){}if(!B||B.day!==D())seed()}}}
