@@ -1,0 +1,43 @@
+"""גרסת התנסות בעמוד אחד: ניהול + מאמן, בלי מסד נתונים"""
+import pathlib,re
+r=lambda n:pathlib.Path('src/'+n).read_text()
+def scope(h,root):
+    h=re.sub(r"document\.addEventListener\('(click|input|change|submit)'",root+r".addEventListener('\1'",h)
+    return h
+a=scope(r('app.js').replace('/*WOW*/',r('wow.js')).replace('/*FACES*/',r('faces.js')),'MG').replace("$=s=>document.querySelector(s)","MG=document.getElementById('mg'),$=s=>MG.querySelector(s)",1)
+def R(h,x,y):
+    assert h.count(x)==1,(h.count(x),x[:60]);return h.replace(x,y)
+a=R(a,"{const h=location.hash.slice(1),rec=API.ready&&API.fromLink();if(V[h])ui.v=h;S=demo();","{const h=location.hash.slice(1),rec=false;if(V[h])ui.v=h;S=demo();window.TRY_PULL=()=>pull();")
+a=R(a,"const appUrl=()=>new URL('m/',location.href.split('#')[0]).href;","const appUrl=()=>'(כאן יהיה הקישור לאפליקציה)';")
+a=R(a,"<b>${mode==='demo'?'הדגמה':'העסק של גיא'}</b>${mode==='demo'?'כל השמות והמספרים מומצאים':'נשמר ומשותף'}","<b>התנסות</b>כל השמות והמספרים מומצאים")
+a=R(a,"const s=set(),me=`<section","const s=set(),me=`<section style=\"display:grid;gap:12px\"><h2>גרסת התנסות</h2><p>הכול מומצא, ונשמר רק בדפדפן הזה עד סוף היום. לא מכניסים כאן פרטים של אנשים אמיתיים.</p><div class=\"row\">${bt('להתחיל מחדש','again')}</div></section>`,_u=`<section")
+a=R(a,"${mode==='demo'?'עכשיו: הדגמה':'עכשיו: העסק של גיא'}","איפה יישמרו הנתונים")
+a=R(a,"הנתונים נשמרים במסד הנתונים של העסק.","באפליקציה האמיתית הנתונים יישמרו במסד הנתונים של העסק.")
+a=R(a,"const A={\n","const A={again(){API.reseed();stop();setMode('real')},\n")
+a=R(a,"try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='azel-guy.png';a.click()}catch(x){}toast('אם התמונה לא ירדה, לחיצה ארוכה עליה שומרת אותה')","try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:'azel-guy.png',data:b});return}}catch(x){}toast('לחיצה ארוכה על התמונה שומרת אותה')")
+t=scope(r('trainer.js').replace('/*FACES0*/','').replace('/*FACES*/',r('faces.js')),'TW').replace("$=s=>document.querySelector(s)","TW=document.getElementById('tw'),$=s=>TW.querySelector(s)",1)
+t=R(t,"R();if(tok)Q.length","window.TRY_LOAD=()=>{if(!P)load()};R();if(tok)Q.length")
+t=t.split("if('serviceWorker'")[0];a=a.split(" if('serviceWorker'")[0]+"}\n"
+t=R(t,'<button class="bigb" type="submit">כניסה</button>','<button class="bigb" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
+base=r('data.js')
+css=r('style.css')+'''
+#sw{position:sticky;top:0;z-index:60;background:#16205c;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px}#sw button{min-height:44px;padding:0 20px;border-radius:12px;font-weight:600;color:#fff}#sw [aria-pressed=true]{background:#ffcb2e;color:#16205c}#mg[hidden],#tw[hidden]{display:none}#sw span{font-size:15px}
+#tw #t{min-height:0}#tw{min-height:calc(100dvh - 58px)}#tw #t>.don{min-height:calc(100dvh - 58px)}@media(min-width:1041px){aside{top:58px!important;height:calc(100dvh - 58px)!important}}'''
+h='''<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אצל גיא</title>
+<meta name="claude:search" content="מערכת לניהול עסק אימונים לגיל השלישי, גרסת התנסות עם נתונים מומצאים: מסך ניהול לבעל העסק ואפליקציית מאמן עם כניסה בטלפון וסיסמה אישית, דיווח הרגשה בכל שיעור, כרטיסיות מנוקבות, פניות, שכר וקמפיין. בעברית, בצבעי כחול, צהוב, ירוק ואדום, עם דמויות מאוירות.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>'''+css+'''</style></head><body>
+<div id="sw" role="group" aria-label="מי משתמש עכשיו"><span>הכול מומצא. אני:</span><button type="button" data-w="mg" aria-pressed="true">גיא</button><button type="button" data-w="tw" aria-pressed="false">מאמן</button></div>
+<div id="mg"><div id="net" hidden></div><div id="app"><aside id="side" aria-label="ניווט"></aside><main></main></div><nav id="bar" aria-label="ניווט"></nav>
+<div id="dr"><button type="button" class="sc" data-a="close" aria-label="סגירה" tabindex="-1"></button><section role="dialog" aria-modal="true" tabindex="-1"></section></div>
+<div id="pal" role="dialog" aria-label="חיפוש"><div><input id="pq" placeholder="שם, מסך או פעולה" aria-label="חיפוש" autocomplete="off"><ul id="pr"></ul></div></div><div id="ts" aria-live="polite"></div><div id="call" role="dialog" aria-modal="true" aria-label="מצב שיחה" hidden></div><div id="pic" role="dialog" aria-modal="true" aria-label="תמונת התקדמות" hidden></div><div id="gate" hidden></div></div>
+<div id="tw" hidden><div id="t"></div></div>
+<script>{'''+base+r('try-backend.js')+'''}</script>
+<script>{'''+base+a+'''}</script>
+<script>{'''+base.split('const demo')[0]+t+'''}</script>
+<script>{const s=document.getElementById('sw');s.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;for(const x of s.querySelectorAll('[data-w]')){const on=x===b;x.setAttribute('aria-pressed',on);document.getElementById(x.dataset.w).hidden=!on}if(b.dataset.w==='mg')window.TRY_PULL();else window.TRY_LOAD();scrollTo(0,0)})}</script></body></html>'''
+# בלי מספרי טלפון בקישורים, כדי שלא תישלח הודעה לאדם אמיתי
+assert h.count('`https://wa.me/${n}?text=')==2;h=h.replace('`https://wa.me/${n}?text=','`https://wa.me/?text=')
+pathlib.Path('try.html').write_text(h)
