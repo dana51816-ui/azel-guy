@@ -1,5 +1,5 @@
 """גרסת התנסות בעמוד אחד: ניהול + מאמן, בלי מסד נתונים"""
-import pathlib,re
+import base64,pathlib,re
 r=lambda n:pathlib.Path('src/'+n).read_text()
 def scope(h,root):
     h=re.sub(r"document\.addEventListener\('(click|input|change|submit)'",root+r".addEventListener('\1'",h)
@@ -23,14 +23,16 @@ t=R(t,"R();if(tok)Q.length","window.TRY_LOAD=()=>{if(!P)load()};R();if(tok)Q.len
 t=t.split("if('serviceWorker'")[0];a=a.split(" if('serviceWorker'")[0]+"}\n"
 t=R(t,'<button class="bt p" type="submit">כניסה</button>','<button class="bt p" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
 base=r('data.js')
-css=r('style.css')+'''
-#sw{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:var(--pan);color:var(--ink)}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
+css=r('style.css')
+for n in('slab','well','gold','red'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode(pathlib.Path(f'src/img/{n}.webp').read_bytes()).decode())
+css+='''
+#sw{position:sticky;top:0;z-index:60;background:#e9e2db;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:#fbf8f5;color:var(--ink)}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
 #tw #t{min-height:0}#tw .lg0{min-height:calc(100dvh - 57px)}@media(min-width:821px){aside{top:57px!important;height:calc(100dvh - 57px)!important}}'''
 h='''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>אצל גיא</title>
-<meta name="claude:search" content="מערכת לניהול עסק אימונים לגיל השלישי, גרסת התנסות עם נתונים מומצאים: מסך ניהול לבעל העסק ואפליקציית מאמן עם כניסה בטלפון וסיסמה אישית, ניקוב בנגיעה אחת לפי ההרגשה בשיעור, כרטיסיות עם תבליט שנוצר מהשיעורים, פניות, שכר וקמפיין. בעברית.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="מערכת לניהול עסק אימונים לגיל השלישי, גרסת התנסות עם נתונים מומצאים: מסך ניהול לבעל העסק ואפליקציית מאמן עם כניסה בטלפון וסיסמה אישית, ניקוב בנגיעה אחת לפי ההרגשה בשיעור, כרטיסיות שמראות כמה שיעורים נשארו לכל לקוח, פניות, שכר וקמפיין. בעברית.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200..800&display=swap" rel="stylesheet">
 <style>'''+css+'''</style></head><body>
 <div id="sw" role="group" aria-label="מה מוצג"><span>הדגמה:</span><button type="button" data-w="mg" aria-pressed="true">גיא</button><button type="button" data-w="tw" aria-pressed="false">מאמן</button><i></i><button type="button" data-w="real" aria-pressed="false">העסק האמיתי</button></div>
 <div id="mg"><div id="net" hidden></div><div id="app"><aside id="side" aria-label="ניווט"></aside><main></main></div><nav id="bar" aria-label="ניווט"></nav>

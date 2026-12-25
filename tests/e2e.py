@@ -9,28 +9,28 @@ with sync_playwright() as p:
     def page(w,h,**k):
         c=b.new_context(viewport={'width':w,'height':h},**k);g=c.new_page();g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:er.append(m.text) if m.type=='error' and 'fonts' not in m.text and 'ERR_INTERNET' not in m.text and 'ERR_FAILED' not in m.text else None);return c,g
     c1,g=page(1360,900);g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(300);g.screenshot(path='/tmp/e_gate.png')
-    login(g,'guy@t','wrong');print('wrong ->',g.inner_text('#gm'));login(g,'guy@t');print('guy',g.inner_text('.hero h1').replace('\n',' '))
+    login(g,'guy@t','wrong');print('wrong ->',g.inner_text('#gm'));login(g,'guy@t');print('guy',g.inner_text('#last').replace('\n',' '))
     g.click('aside >> text=העסק');g.click('.br >> text=מאמנים');g.click('.tr:has-text("מירב")');g.wait_for_timeout(200);g.click('#dr >> text=יצירת סיסמה אישית');g.wait_for_timeout(700);code=g.inner_text('#dr .trl b');print('code',code)
     g.eval_on_selector('#dr .trl','e=>e.scrollIntoView({block:"center"})');g.screenshot(path='/tmp/e_code.png')
     from urllib.parse import unquote;print(unquote(g.get_attribute('#dr .trl a','href')))
     phone=g.input_value('#f-phone');g.keyboard.press('Escape')
     c2,t=page(390,844);t.goto(U+'m/',wait_until='domcontentloaded');t.wait_for_timeout(200);t.screenshot(path='/tmp/e_tl.png')
-    t.fill('#ph',phone);t.fill('#co',code);t.click('[type=submit]');t.wait_for_timeout(700);print('trainer',t.inner_text('.hd1').replace('\n',' '));t.screenshot(path='/tmp/e_tlist.png')
-    q=lambda:t.evaluate("JSON.parse(localStorage['azel.t.q']||'[]').length");cv=lambda n:t.click(f'.cov:has-text("{n}")')
+    t.fill('#ph',phone);t.fill('#co',code);t.click('[type=submit]');t.wait_for_timeout(700);print('trainer',t.inner_text('.hd').replace('\n',' '));t.screenshot(path='/tmp/e_tlist.png')
+    q=lambda:t.evaluate("JSON.parse(localStorage['azel.t.q']||'[]').length");cv=lambda n:t.click(f'.cov[aria-label*="{n}"]')
     # קשה, עם הערה ומועד הבא: הכול נשלח בדיווח אחד, אחרי "סיימתי"
     cv('רחל');t.click('.fc .f1');t.fill('#pn','התעייפה מהר');t.click('.pp >> text="לנקב"');t.wait_for_timeout(200);assert q()==1;t.click('.seg button >> nth=1');t.screenshot(path='/tmp/e_tdone.png');t.click('text=סיימתי');t.wait_for_timeout(900);assert q()==0
     # ביטול לפני שנשלח: השרת לא יודע על זה
-    cv('יצחק');n0=t.inner_text('.big .kc b');t.click('.fc .f3');t.wait_for_timeout(100);t.click('text=טעות? לבטל');t.wait_for_timeout(300);assert t.inner_text('.big .kc b')==n0 and q()==0
+    cv('יצחק');n0=t.inner_text('.big .kl');t.click('.fc .f3');t.wait_for_timeout(100);t.click('text=טעות? לבטל');t.wait_for_timeout(300);assert t.inner_text('.big .kl')==n0=='שיעור אחרון' and q()==0
     # בלי קליטה: נשמר ונשלח לבד
     c2.set_offline(True);t.click('.fc .f3');t.wait_for_timeout(200);t.click('text=סיימתי');t.wait_for_timeout(500);print('offline:',t.inner_text('.trl >> nth=0').replace('\n',' '));assert q()==1
-    c2.set_offline(False);t.evaluate("dispatchEvent(new Event('online'))");t.wait_for_timeout(1000);w=t.inner_text('.kw:has-text("יצחק")').replace('\n',' ');print('online:',w);assert q()==0 and 'נוקב היום' in w and str(int(n0)+1) in w
-    go(g,'clients');g.wait_for_timeout(16000);w=g.inner_text('#need .kw >> nth=0');print('guy sees:',g.inner_text('#need').replace('\n',' ')[:160]);assert 'קשה' in g.inner_text('#need');g.screenshot(path='/tmp/e_today.png')
-    g.click('.kw:has-text("רחל") .cov');assert '"התעייפה מהר"' in g.inner_text('.cp');g.click('.bk')
+    c2.set_offline(False);t.evaluate("dispatchEvent(new Event('online'))");t.wait_for_timeout(1000);w=t.inner_text('.k:has-text("יצחק")').replace('\n',' ');print('online:',w);assert q()==0 and 'נוקב היום' in w and 'נגמרה' in w
+    go(g,'clients');g.wait_for_timeout(16000);print('guy sees:',g.inner_text('#need').replace('\n',' ')[:160]);assert 'היה לה קשה' in g.inner_text('#need .k:has-text("רחל")') and 'נגמרה' in g.inner_text('#last .k:has-text("יצחק")');g.screenshot(path='/tmp/e_today.png')
+    g.click('.k:has-text("רחל") .cov');assert '"התעייפה מהר"' in g.inner_text('.cp');g.click('.bk')
     # guy edits, dana sees; conflict
-    c3,d=page(390,844);login(d,'dana@t');print('dana',d.inner_text('.hero h1').replace('\n',' '));d.screenshot(path='/tmp/e_dana.png')
-    who=g.inner_text('#need .kn >> nth=0');sel=f'#need .kw:has-text("{who}") .nd .bt'
+    c3,d=page(390,844);login(d,'dana@t');print('dana',d.inner_text('#last').replace('\n',' '));d.screenshot(path='/tmp/e_dana.png')
+    who='יעקב';sel=f'#need .k:has-text("{who}") .nt'
     g.click(sel);g.click('#dr >> text=דיברנו');g.wait_for_timeout(600);d.click(sel);d.click('#dr >> text=דיברנו');d.wait_for_timeout(1200);print('both done, dana toast:',d.inner_text('#ts').replace('\n',' '))
-    g.reload(wait_until='domcontentloaded');g.wait_for_timeout(1200);assert 'השיעור האחרון היה קשה' not in g.inner_text(f'.kw:has-text("{who}")');print('after reload ok')
+    g.reload(wait_until='domcontentloaded');g.wait_for_timeout(1200);assert 'היה לו קשה' not in g.inner_text(f'.k:has-text("{who}")');print('after reload ok')
     # undo of create persists
     g.keyboard.press('Control+k');g.fill('#pq','פנייה חדשה');g.keyboard.press('Enter');g.fill('#f-name','בדיקה');g.click('#dr [type=submit]');g.wait_for_timeout(400);g.click('#ts button');g.wait_for_timeout(500);g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);g.evaluate("location.hash='leads'");g.wait_for_timeout(300);print('undo persisted','בדיקה' not in g.inner_text('main'))
     # sales
