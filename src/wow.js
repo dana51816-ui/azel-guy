@@ -1,5 +1,5 @@
 /* ---------- כל המתאמנים במבט אחד ---------- */
-const wall=l=>`<div class="wall">${l.filter(c=>c.card).map(c=>{const m=mood(c);return`<button type="button" class="wl" data-a="open:${c.id}">${orbit(c,c.log,c.card.size,lf(c))}<b>${e(c.name)}</b><span class="${m[0]==='r'?'ch r':m[0]==='w'||left(c)<=rAt(c.card.size)?'ch w':'m'}">${m[0]==='r'||m[0]==='w'?m[1]:left(c)<=rAt(c.card.size)?(left(c)?left(c)===1?'נשאר שיעור אחד':'נשארו '+left(c):'הסתיימה'):'הבא: '+nd(c.next)}</span></button>`}).join('')}</div>`;
+const wall=l=>`<div class="wall">${l.filter(c=>c.card).map(c=>{const m=mood(c);return`<button type="button" class="wl" data-a="open:${c.id}">${orbit(c,c.log,c.card.size,lf(c))}<b>${e(c.name)}</b><span class="wn"><strong class="num">${used(c)}</strong> מתוך ${c.card.size}</span><span class="m s">החודש ${inMon(c)}</span><span class="${m[0]==='r'?'ch r':m[0]==='w'||left(c)<=rAt(c.card.size)?'ch w':'m'}">${m[0]==='r'||m[0]==='w'?m[1]:left(c)<=rAt(c.card.size)?(left(c)?left(c)===1?'נשאר שיעור אחד':'נשארו '+left(c):'הסתיימה'):'הבא: '+nd(c.next)}</span></button>`}).join('')}</div>`;
 
 /* ---------- מצב שיחה: מה אומרים, ומה שומעים נשמר בלחיצה ---------- */
 const NEED=['לעלות מדרגות','לקום מכיסא','יציבות והליכה','נוקשות וכאבים','לחזור לפעילות','מסגרת ומישהו קבוע'],WHEN=['בוקר','צהריים','אחר הצהריים'];

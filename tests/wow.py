@@ -31,6 +31,8 @@ with sync_playwright() as p:
             if g.query_selector('#cgo'):g.fill('#cgo','ללכת לבד לגינה')
             g.click('.cbot >> text=הבא');g.wait_for_timeout(400)
         g.click('.cend >> text=חידשו, שולם');g.wait_for_timeout(300);print('renewed',g.inner_text('.dh .ft').replace('\n',' '),'ללכת לבד' in g.inner_text('.db'));g.keyboard.press('Escape')
+        # הספירה נמשכת אחרי חידוש: 9 בכרטיסייה הקודמת ועוד 24 לפניה
+        go('clients');g.click('.wl:has-text("רחל")');g.wait_for_timeout(100);t=[x for x in g.inner_text('.cnts').split() if x.isdigit()];print('total after renewal',t);assert t[0]=='0' and t[-1]=='33';g.keyboard.press('Escape')
         # image
         go('clients');g.click('.wl:has-text("יצחק")');g.wait_for_timeout(200);g.click('#dr >> text=תמונת התקדמות');g.wait_for_timeout(900);S('pic')
         if w==390:
@@ -44,4 +46,4 @@ with sync_playwright() as p:
         for v in ['today','clients','leads','team','growth','content','money','trainer','settings']:
             go(v);g.wait_for_timeout(150);s=g.evaluate('document.documentElement.scrollWidth')
             if s>w:print('WIDE',v,s)
-        print('ERR',er)
+        print('ERR',er);assert not er
