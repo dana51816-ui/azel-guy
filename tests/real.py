@@ -6,9 +6,9 @@ MOCK='''{const g=()=>JSON.parse(sessionStorage.getItem('DB')||'{}'),L={};const f
 window.claude={use:async n=>window.NODB?null:n==='downloads'?{save:async x=>{window.SV=await x.data.text()}}:{doc:p=>({set:async v=>{if(window.FAIL)throw Object.assign(new Error('x'),{code:'invalid_argument'});const d=g();d[p]=v;sessionStorage.setItem('DB',JSON.stringify(d));setTimeout(()=>fire(p.split('/')[0]),5)}}),collection:c=>({onSnapshot:f=>{(L[c]=L[c]||[]).push(f);setTimeout(()=>fire(c),20);return()=>{L[c]=L[c].filter(x=>x!==f)}}})}}}'''
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page(viewport={'width':390,'height':844});er=[];g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script(MOCK)
-    g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(500);print(er);assert g.query_selector('#need .nd')
+    g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(500);print(er);assert len(g.query_selector_all('.wl .tk'))==12
     g.click('text=העסק האמיתי');g.wait_for_timeout(500);print('empty:',g.inner_text('.fin h2'),'|',g.inner_text('.fin .why'));g.screenshot(path='/tmp/r1.png')
-    g.click('text=להוספת מתאמנים');g.wait_for_timeout(200);g.fill('#imp','רחל כהן, 76, מירב, 12, 9, 0501234567\nדוד לוי, 80, מירב, 5, 1');g.click('text=להמשיך לבדיקה');g.wait_for_timeout(300)
+    g.click('text=להוספת לקוחות');g.wait_for_timeout(200);g.fill('#imp','רחל כהן, 76, מירב, 12, 9, 0501234567\nדוד לוי, 80, מירב, 5, 1');g.click('text=להמשיך לבדיקה');g.wait_for_timeout(300)
     # בדיקת הרשימה: שום דבר לא נשמר לפני שהכול מולא
     assert '0 מתוך 2' in g.inner_text('#imok');g.click('text=לשמור 2 מתאמנים');g.wait_for_timeout(100);assert 'חסרים פרטים' in g.inner_text('#ts');assert 'c' not in [k[0] for k in g.evaluate("Object.keys(JSON.parse(sessionStorage.getItem('DB')||'{}'))")]
     ago=lambda n:g.evaluate("n=>{const d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}",n)
@@ -20,21 +20,21 @@ with sync_playwright() as p:
     cl={c['name']:c for k,c in DB().items() if k.startswith('clients/')};r,d=cl['רחל כהן'],cl['דוד לוי']
     assert r['g']=='f' and d['g']=='m' and r['card']['paid'] and not d['card']['paid'] and r['med']=='ok' and d['med']=='missing' and r['before']==24 and len(r['log'])==9 and all(l['pre']==1 and l['d']==ago(30) for l in r['log']) and d['log'][0]['pre']==2
     w=g.inner_text('.wl:has-text("רחל כהן")').replace('\n',' ');print('wall:',w);assert '9 מתוך 12' in w
-    g.click('.wl:has-text("רחל כהן")');g.wait_for_timeout(100);t=g.inner_text('.cnts').split();assert [x for x in t if x.isdigit()]==['9','12','0','33'],t;g.click('#dr summary');assert '9 שיעורים לפני המערכת' in g.inner_text('#dr');g.keyboard.press('Escape')
+    g.click('.wl:has-text("רחל כהן")');g.wait_for_timeout(100);t=g.inner_text('.cnts').split();assert [x for x in t if x.isdigit()]==['0','33'],t;assert '9 שיעורים לפני המערכת' in g.inner_text('.cp')
     g.evaluate("location.hash='today'");g.wait_for_timeout(200);(g.query_selector('text=/לראות עוד/') and g.click('text=/לראות עוד/'));t=g.inner_text('#mg main');print('queue:',g.inner_text('.nd h3 >> nth=0'));assert 'רחל אין שאלון' not in t and 'דוד אין שאלון' in t and 'הביטוח של' not in t and 'רחל לא התאמנה כבר 30' in t
     g.screenshot(path='/tmp/r2.png',full_page=True)
-    g.evaluate("location.hash='trainer'");g.wait_for_timeout(200);g.click('#mg .pcl:has-text("רחל")');g.click('#mg .f1');assert not g.query_selector('#mg .phb .seg')  # המועד הבא הוא רשות
+    g.evaluate("location.hash='clients'");g.wait_for_timeout(200);g.click('#mg .wl:has-text("רחל")');g.click('#mg .fc .f1');assert not g.query_selector('#mg .pp .seg')  # המועד הבא הוא רשות
     if g.query_selector('#mg #pm'):g.check('#mg #pm')
     g.wait_for_timeout(80);g.click('#mg .bigb');g.wait_for_timeout(400)
     tt=[c for k,c in DB().items() if k.startswith('clients/')];assert sum(1 for c in tt for l in c['log'] if not l.get('pre'))==1 and [l for c in tt for l in c['log'] if not l.get('pre')][0]['t'].startswith('t') and all(c['next'] is None for c in tt)
-    g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);print('after reload:',g.get_attribute('[data-w=real]','aria-pressed'),g.inner_text('.tod h1'),'|',g.inner_text('.nd h3 >> nth=0'));g.click('.nd >> nth=0');print('phone in link:',g.get_attribute('#mg #wl','href')[:32])
+    g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);g.evaluate("location.hash='today'");g.wait_for_timeout(200);print('after reload:',g.get_attribute('[data-w=real]','aria-pressed'),g.inner_text('.tod h1'),'|',g.inner_text('.nd h3 >> nth=0'));g.click('.nd >> nth=0');print('phone in link:',g.get_attribute('#mg #wl','href')[:32])
     g.evaluate("location.hash='team'");g.wait_for_timeout(200);g.click('.tr:has-text("מירב")');g.wait_for_timeout(100);print('no login section:','יצירת סיסמה' not in g.inner_text('#dr'));g.keyboard.press('Escape')
     g.click('#sw >> text=גיא');g.wait_for_timeout(400);g.evaluate("location.hash='clients'");g.wait_for_timeout(200);t=g.inner_text('main');print('demo separate:','רחל כהן' not in t and 'יעקב' in t)
     g.click('text=העסק האמיתי');g.wait_for_timeout(500);g.evaluate("location.hash='clients'");g.wait_for_timeout(200);t=g.inner_text('main');print('real separate:','רחל כהן' in t and 'יעקב' not in t)
     g.evaluate("location.hash='settings'");g.wait_for_timeout(200);g.click('text=הורדת גיבוי');g.wait_for_timeout(300);bk=g.evaluate('SV');print('backup clients:',len(json.loads(bk)['clients']))
     g.evaluate("sessionStorage.removeItem('DB')");g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);g.evaluate("location.hash='settings'");g.wait_for_timeout(200)
     g.set_input_files('#rst',{'name':'b.json','mimeType':'application/json','buffer':bk.encode()});g.wait_for_timeout(600);print('restore:',g.inner_text('#ts').replace('\n',' '));g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);g.evaluate("location.hash='clients'");g.wait_for_timeout(200);assert 'רחל כהן' in g.inner_text('main');print('restored: True')
-    g.evaluate('window.FAIL=1');g.click('.wl >> nth=0');g.click('#dr summary');g.click('#dr >> text=הקפאה');g.wait_for_timeout(400);print('write refused:',g.inner_text('#ts').replace('\n',' '))
+    g.evaluate('window.FAIL=1');g.click('.wl >> nth=0');g.click('.cp summary');g.click('.cp details >> text=הקפאה');g.wait_for_timeout(400);print('write refused:',g.inner_text('#ts').replace('\n',' '))
     q=b.new_page();q.add_init_script('window.NODB=1;'+MOCK);q.goto(U,wait_until='domcontentloaded');q.wait_for_timeout(300);q.click('text=העסק האמיתי');q.wait_for_timeout(300);print('no storage:',q.inner_text('#ts'))
     for w in(360,390):
         g.set_viewport_size({'width':w,'height':800});print(w,g.evaluate('document.documentElement.scrollWidth'),g.evaluate("document.getElementById('sw').scrollWidth"))

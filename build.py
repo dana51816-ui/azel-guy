@@ -11,8 +11,8 @@ base=r('data.js').split('const demo')[0].split('function demo')[0]
 if not (w/'config.js').exists():(w/'config.js').write_text(r('config.js'))
 head=lambda t,p:f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{t}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#2b4bf2"><link rel="manifest" href="manifest.json"><link rel="icon" href="{p}icon.svg"><link rel="apple-touch-icon" href="{p}icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>{t}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#35256f"><link rel="manifest" href="manifest.json"><link rel="icon" href="{p}icon.svg"><link rel="apple-touch-icon" href="{p}icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}app.css"></head>'''
 (w/'index.html').write_text(head('אצל גיא','')+'''<body>
 <div id="net" role="status" hidden>אין חיבור. השינויים יישמרו כשהוא יחזור, לא לסגור את הדף</div>
@@ -22,9 +22,9 @@ head=lambda t,p:f'''<!DOCTYPE html>
 <script src="config.js"></script><script src="api.js"></script><script src="app.js"></script></body></html>''')
 (w/'m/index.html').write_text(head('דיווח שיעורים, אצל גיא','../')+'''<body class="t"><main id="t"></main>
 <script src="../config.js"></script><script src="../api.js"></script><script src="trainer.js"></script></body></html>''')
-mf=lambda n,p:'{"name":"%s","short_name":"אצל גיא","lang":"he","dir":"rtl","start_url":"./","display":"standalone","background_color":"#2b4bf2","theme_color":"#2b4bf2","icons":[{"src":"%sicon-192.png","sizes":"192x192","type":"image/png"},{"src":"%sicon-512.png","sizes":"512x512","type":"image/png"}]}'%(n,p,p)
+mf=lambda n,p:'{"name":"%s","short_name":"אצל גיא","lang":"he","dir":"rtl","start_url":"./","display":"standalone","background_color":"#35256f","theme_color":"#35256f","icons":[{"src":"%sicon-192.png","sizes":"192x192","type":"image/png"},{"src":"%sicon-512.png","sizes":"512x512","type":"image/png"}]}'%(n,p,p)
 (w/'manifest.json').write_text(mf('אצל גיא, ניהול',''));(w/'m/manifest.json').write_text(mf('אצל גיא, דיווח שיעורים','../'))
-(w/'icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2b4bf2"/><g fill="none" stroke-width="52" stroke-linecap="round"><path d="M256 106a150 150 0 0 1 150 150" stroke="#ffcb2e"/><path d="M362 362a150 150 0 0 1-212 0" stroke="#12a866"/><path d="M106 256a150 150 0 0 1 60-120" stroke="#ff5a47"/></g><circle cx="216" cy="238" r="17" fill="#fff"/><circle cx="296" cy="238" r="17" fill="#fff"/><path d="M206 284q50 46 100 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/></svg>')
+(w/'icon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#35256f"/><g fill="none" stroke-width="52" stroke-linecap="round"><path d="M256 106a150 150 0 0 1 150 150" stroke="#e6b23c"/><path d="M362 362a150 150 0 0 1-212 0" stroke="#8fc9b2"/><path d="M106 256a150 150 0 0 1 60-120" stroke="#e79aab"/></g><circle cx="216" cy="238" r="17" fill="#fff"/><circle cx="296" cy="238" r="17" fill="#fff"/><path d="M206 284q50 46 100 0" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/></svg>')
 files=['','index.html','app.css','config.js','api.js','app.js','m/','m/trainer.js']
 v=hashlib.sha256(b''.join((w/f).read_bytes() for f in files if f and not f.endswith('/'))).hexdigest()[:10]
 (w/'sw.js').write_text("""const C='azel-%s',F=%s;
