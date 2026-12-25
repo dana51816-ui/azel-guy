@@ -4,7 +4,7 @@ r=lambda n:pathlib.Path('src/'+n).read_text()
 def scope(h,root):
     h=re.sub(r"document\.addEventListener\('(click|input|change|submit)'",root+r".addEventListener('\1'",h)
     return h
-a=scope(r('app.js').replace('/*WOW*/',r('wow.js')).replace('/*FACES*/',r('faces.js')),'MG').replace("$=s=>document.querySelector(s)","MG=document.getElementById('mg'),$=s=>MG.querySelector(s)",1)
+a=scope(r('app.js').replace('/*WOW*/',r('wow.js')).replace('/*CARD*/',r('card.js')),'MG').replace("$=s=>document.querySelector(s)","MG=document.getElementById('mg'),$=s=>MG.querySelector(s)",1)
 def R(h,x,y):
     assert h.count(x)==1,(h.count(x),x[:60]);return h.replace(x,y)
 a=R(a,"{const h=location.hash.slice(1),rec=API.ready&&API.fromLink();if(V[h])ui.v=h;S=demo();","{const h=location.hash.slice(1),rec=false;if(V[h])ui.v=h;S=demo();window.TRY_PULL=()=>pull();window.TRY_SW=()=>{ui.dr=null;ui.ph=null;ui.v='clients';try{history.replaceState(null,'','#clients')}catch(x){}S=blank();return setMode('real')};window.TRY_SAY=t=>toast(t);")
@@ -18,19 +18,19 @@ a=R(a,"${mode==='demo'?'עכשיו: הדגמה':'עכשיו: העסק של גי�
 a=R(a,"'הנתונים נשמרים במסד הנתונים של העסק. כל שינוי שומר גם את הגרסה שלפניו, ל-180 יום.'","(window.REAL?'כאן, בעמוד הזה, בענן. הוא פרטי עד שמשתפים אותו, ומי שמקבל הרשאת עריכה רואה הכול.':'בהדגמה: בדפדפן הזה בלבד.')")
 a=R(a,"const A={\n","const A={again(){API.reseed();stop();setMode('real')},\n")
 a=R(a,"try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='azel-guy.png';a.click()}catch(x){}toast('אם התמונה לא ירדה, לחיצה ארוכה עליה שומרת אותה')","try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:'azel-guy.png',data:b});return}}catch(x){}toast('לחיצה ארוכה על התמונה שומרת אותה')")
-t=scope(r('trainer.js').replace('/*FACES0*/','').replace('/*FACES*/',r('faces.js')),'TW').replace("$=s=>document.querySelector(s)","TW=document.getElementById('tw'),$=s=>TW.querySelector(s)",1)
+t=scope(r('trainer.js').replace('/*CARD*/',r('card.js')),'TW').replace("$=s=>document.querySelector(s)","TW=document.getElementById('tw'),$=s=>TW.querySelector(s)",1)
 t=R(t,"R();if(tok)Q.length","window.TRY_LOAD=()=>{if(!P)load()};R();if(tok)Q.length")
 t=t.split("if('serviceWorker'")[0];a=a.split(" if('serviceWorker'")[0]+"}\n"
-t=R(t,'<button class="bigb" type="submit">כניסה</button>','<button class="bigb" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
+t=R(t,'<button class="bt p" type="submit">כניסה</button>','<button class="bt p" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
 base=r('data.js')
 css=r('style.css')+'''
-#sw{position:sticky;top:0;z-index:60;background:#fff;color:#211a35;border-bottom:1px solid #ddd8e6;display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px}#sw button{min-height:44px;padding:0 20px;border-radius:99px;font-weight:600;color:#211a35}#sw [aria-pressed=true]{background:#211a35;color:#fff}#mg[hidden],#tw[hidden]{display:none}#sw span{font-size:15px;white-space:nowrap}#sw i{width:2px;height:24px;background:#ddd8e6}#sw.wait [data-w=real]{opacity:.6}#sw{gap:6px!important}#sw button{padding:0 14px!important;white-space:nowrap}
-#tw #t{min-height:0}#tw{min-height:calc(100dvh - 58px)}#tw #t>.don{min-height:calc(100dvh - 58px)}@media(min-width:1041px){aside{top:58px!important;height:calc(100dvh - 58px)!important}}'''
+#sw{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:var(--pan);color:var(--ink)}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
+#tw #t{min-height:0}#tw .lg0{min-height:calc(100dvh - 57px)}@media(min-width:821px){aside{top:57px!important;height:calc(100dvh - 57px)!important}}'''
 h='''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>אצל גיא</title>
-<meta name="claude:search" content="מערכת לניהול עסק אימונים לגיל השלישי, גרסת התנסות עם נתונים מומצאים: מסך ניהול לבעל העסק ואפליקציית מאמן עם כניסה בטלפון וסיסמה אישית, דיווח הרגשה בכל שיעור, כרטיסיות מנוקבות, פניות, שכר וקמפיין. בעברית, בצבעי כחול, צהוב, ירוק ואדום, עם דמויות מאוירות.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="מערכת לניהול עסק אימונים לגיל השלישי, גרסת התנסות עם נתונים מומצאים: מסך ניהול לבעל העסק ואפליקציית מאמן עם כניסה בטלפון וסיסמה אישית, ניקוב בנגיעה אחת לפי ההרגשה בשיעור, כרטיסיות עם תבליט שנוצר מהשיעורים, פניות, שכר וקמפיין. בעברית.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>'''+css+'''</style></head><body>
 <div id="sw" role="group" aria-label="מה מוצג"><span>הדגמה:</span><button type="button" data-w="mg" aria-pressed="true">גיא</button><button type="button" data-w="tw" aria-pressed="false">מאמן</button><i></i><button type="button" data-w="real" aria-pressed="false">העסק האמיתי</button></div>
 <div id="mg"><div id="net" hidden></div><div id="app"><aside id="side" aria-label="ניווט"></aside><main></main></div><nav id="bar" aria-label="ניווט"></nav>
