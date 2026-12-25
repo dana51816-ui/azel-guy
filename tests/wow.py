@@ -39,11 +39,11 @@ with sync_playwright() as p:
             import base64;d=g.get_attribute('#pic img','src');open('/tmp/w_card.png','wb').write(base64.b64decode(d.split(',')[1]))
         g.click('#pic >> text=סגירה');g.keyboard.press('Escape')
         # punch frames
-        g.click('#sw >> text=מאמן');g.fill('#tw #ph','0520000001');g.fill('#co','482615');g.click('#tw .bigb');g.wait_for_timeout(300);g.click('#tw .pcl:has-text("יצחק")');g.click('#tw .f3');g.click('#tw .seg button >> nth=1')
+        g.click('#sw >> text=מאמן');g.fill('#tw #ph','0520000001');g.fill('#co','482615');g.click('#tw .bigb');g.wait_for_timeout(300);g.click('#tw .pcl:has-text("יצחק")');g.click('#tw .f3');g.click('#tw >> text=עוד פרטים');g.click('#tw .seg button >> nth=1')
         if g.query_selector('#tw #pt'):g.fill('#tw #pt','12')
         g.click('#tw .bigb');g.wait_for_timeout(500);S('p1');g.wait_for_timeout(1200);S('p2')
         g.click('#sw >> text=גיא')
-        for v in ['today','clients','leads','team','growth','content','money','trainer','settings']:
+        for v in ['today','clients','leads','team','growth','content','money','trainer','more','settings']:
             go(v);g.wait_for_timeout(150);s=g.evaluate('document.documentElement.scrollWidth')
             if s>w:print('WIDE',v,s)
         print('ERR',er);assert not er

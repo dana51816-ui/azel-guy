@@ -20,13 +20,13 @@ with sync_playwright() as p:
     cl={c['name']:c for k,c in DB().items() if k.startswith('clients/')};r,d=cl['רחל כהן'],cl['דוד לוי']
     assert r['g']=='f' and d['g']=='m' and r['card']['paid'] and not d['card']['paid'] and r['med']=='ok' and d['med']=='missing' and r['before']==24 and len(r['log'])==9 and all(l['pre']==1 and l['d']==ago(30) for l in r['log']) and d['log'][0]['pre']==2
     w=g.inner_text('.wl:has-text("רחל כהן")').replace('\n',' ');print('wall:',w);assert '9 מתוך 12' in w and 'החודש 0' in w
-    g.click('.wl:has-text("רחל כהן")');g.wait_for_timeout(100);t=g.inner_text('.cnts').split();assert [x for x in t if x.isdigit()]==['9','12','0','33'],t;assert '9 שיעורים לפני המערכת' in g.inner_text('#dr');g.keyboard.press('Escape')
+    g.click('.wl:has-text("רחל כהן")');g.wait_for_timeout(100);t=g.inner_text('.cnts').split();assert [x for x in t if x.isdigit()]==['9','12','0','33'],t;g.click('#dr summary');assert '9 שיעורים לפני המערכת' in g.inner_text('#dr');g.keyboard.press('Escape')
     g.evaluate("location.hash='today'");g.wait_for_timeout(200);t=g.inner_text('#mg main');print('queue:',g.inner_text('.job h2'));assert 'רחל אין שאלון' not in t and 'דוד אין שאלון' in t and 'הביטוח של' not in t and 'רחל לא התאמנה כבר 30' in t
     g.screenshot(path='/tmp/r2.png',full_page=True)
-    g.evaluate("location.hash='trainer'");g.wait_for_timeout(200);g.select_option('#ts2',label='מירב');g.wait_for_timeout(100);g.click('#mg .pcl >> nth=0');g.click('#mg .f1');g.click('#mg .phb .seg button >> nth=1')
+    g.evaluate("location.hash='trainer'");g.wait_for_timeout(200);g.click('#mg .pcl:has-text("רחל")');g.click('#mg .f1');assert not g.query_selector('#mg .phb .seg')  # המועד הבא הוא רשות
     if g.query_selector('#mg #pm'):g.check('#mg #pm')
     g.wait_for_timeout(80);g.click('#mg .bigb');g.wait_for_timeout(400)
-    tt=[c for k,c in DB().items() if k.startswith('clients/')];assert sum(1 for c in tt for l in c['log'] if not l.get('pre'))==1
+    tt=[c for k,c in DB().items() if k.startswith('clients/')];assert sum(1 for c in tt for l in c['log'] if not l.get('pre'))==1 and [l for c in tt for l in c['log'] if not l.get('pre')][0]['t'].startswith('t') and all(c['next'] is None for c in tt)
     g.reload(wait_until='domcontentloaded');g.wait_for_timeout(900);print('after reload:',g.get_attribute('[data-w=real]','aria-pressed'),g.inner_text('.tod h1'),'|',g.inner_text('.job h2'));print('phone in link:',g.get_attribute('#mg #wl','href')[:32])
     g.evaluate("location.hash='team'");g.wait_for_timeout(200);g.click('.tr:has-text("מירב")');g.wait_for_timeout(100);print('no login section:','יצירת סיסמה' not in g.inner_text('#dr'));g.keyboard.press('Escape')
     g.click('#sw >> text=גיא');g.wait_for_timeout(400);g.evaluate("location.hash='clients'");g.wait_for_timeout(200);t=g.inner_text('main');print('demo separate:','רחל כהן' not in t and 'יעקב' in t)
