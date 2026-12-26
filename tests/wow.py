@@ -19,10 +19,17 @@ with sync_playwright() as p:
         assert g.inner_text('#mg .ph h1')=='היום' and len(g.query_selector_all('#need .ld'))==7
         for i,k in enumerate(('נגמרת',None,'לא דווח','לא שולם')):
             go('today');n=int(g.inner_text(f'.ti >> nth={i} >> b'));g.click(f'.ti >> nth={i}')
-            if k:assert k in g.inner_text('.tabs [aria-pressed=true]') and len(g.query_selector_all('.cards .k'))==n>0,(k,n)
-            else:assert g.inner_text('#mg .ph h1')=='פניות' and n>0
-        go('today');d=g.inner_text('#day');assert g.inner_text('#day .dl:has-text("ברוך") .ds')=='היה מצוין' and g.inner_text('#day .dl:has-text("אסתר") .ds')=='עוד לא דווח' and g.inner_text('#day .dl:has-text("אברהם") .ds')=='לא דווח',d
+            if k:assert k in g.inner_text('.chs [aria-pressed=true]') and len(g.query_selector_all('.cards .k'))==n>0,(k,n)
+            else:assert g.inner_text('#mg .ph h1')=='פניות' and n==int(g.inner_text('.tabs [aria-pressed=true] em'))>0
+        go('today');assert 'אמא של טלי' in g.inner_text('#need') and len(g.query_selector_all('#need .bt.p'))==1 and len(g.query_selector_all('.wk button'))==7
+        d=g.inner_text('#day');assert g.inner_text('#day .dl:has-text("ברוך") .ds')=='היה מצוין' and g.inner_text('#day .dl:has-text("אסתר") .ds')=='עוד לא דווח',d
+        assert g.query_selector('.wk button:nth-child(3) u.no') and 'לא דווח' in g.get_attribute('.wk button >> nth=2','aria-label');g.click('.wk button >> nth=2');assert g.inner_text('#day .dl:has-text("אברהם") .ds')=='לא דווח';S('week')
         g.click('#day .dl:has-text("אברהם")');assert left()==8 and len(g.query_selector_all('.md i'))==4 and 'היום' in g.inner_text('.bk');g.click('.bk');assert g.inner_text('#mg .ph h1')=='היום'
+        # הוספה: ממקום אחד, וגם ניקוב. מי שנקבע להיום ראשון
+        g.click('.ph >> text=הוספה');assert len(g.query_selector_all('#dr .br'))==4;g.click('#dr >> text=שיעור שהיה');assert 'נקבע להיום' in g.inner_text('.pk button >> nth=0') and 'מרים' not in g.inner_text('.pk');g.click('.pk >> text=ברוך');assert 'ברוך' in g.inner_text('.cp h1');g.click('.bk')
+        # שאלה אישית אחרי 3 שיעורים: פעם אחת, רק למי שחדש ושלא קשה לו
+        g.click('#need .tx');x=[i for i in g.eval_on_selector_all('#need .tk','a=>a.map(x=>x.innerText)') if 'אחרי 3 שיעורים' in i];assert any('אברהם' in i for i in x) and not any(k in i for i in x for k in('יעקב','רחל','משה','אסתר')),x
+        g.click('#need .ld:has-text("אברהם כבר אחרי") .bt');assert 'איך אתה מרגיש' in g.input_value('#mt');g.click('#dr >> text=דיברנו');g.wait_for_timeout(80);assert 'אברהם כבר אחרי' not in g.inner_text('#need') and 'טופל' in g.inner_text('#need')
         # כל תחום נמצא בתפריט, ומסומן כשנמצאים בו
         nav='#side .nv:not(.sch)' if w>820 else '#bar button';assert [x.inner_text().split('\n')[0].strip() for x in g.query_selector_all(nav)]==(['היום','מתאמנים','פניות','מאמנים','כסף','קמפיין','טיפים','הגדרות'] if w>820 else ['היום','מתאמנים','פניות','מאמנים','עוד'])
         for v,ti in (('today','היום'),('clients','מתאמנים'),('leads','פניות'),('team','מאמנים'),('money','כסף'),('growth','קמפיין'),('content','טיפים'),('settings','הגדרות')):
@@ -32,6 +39,8 @@ with sync_playwright() as p:
         assert g.inner_text('.cards .k >> nth=0 >> .kl')=='שיעור אחרון' and len(g.query_selector_all('.cards .k.hot'))==1
         L=[int(x.inner_text().split()[-1]) for x in g.query_selector_all('.cards .kl')[2:]];assert L==sorted(L) and L,L
         g.fill('#cq','רחל');assert len(g.query_selector_all('.cards .k'))==1;g.fill('#cq','');g.select_option('#ftr','t1');assert len(g.query_selector_all('.cards .k'))==3
+        # איך מרגישים: כל אחד פעם אחת, מי שקשה לו ראשון
+        go('clients');g.click('.tabs >> text=איך מרגישים');assert len(g.query_selector_all('.fe'))==12 and 'יעקב' in g.inner_text('.fe >> nth=0') and g.inner_text('main .box h2 >> nth=0')=='לשים לב אליהם';S('feel');g.click('.fe .bt >> nth=0');assert 'יעקב' in g.input_value('#mt');g.keyboard.press('Escape')
         go('team');g.click('.tr:has-text("יוסי") >> text=המתאמנים שלו');assert len(g.query_selector_all('.cards .k'))==2 and g.input_value('#ftr')=='t2'
         go('team');g.click('.tabs >> text=שכר');assert 'לתשלום' in g.inner_text('main');g.click('.tabs >> text=הסטודיו');assert 'רמת השרון' in g.inner_text('main')
         # צבע: נבחר, ונשמר
@@ -67,7 +76,7 @@ with sync_playwright() as p:
             if n==1:S('call')
             assert not g.evaluate("[...document.querySelectorAll('.cin *')].some(x=>{const r=x.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)})"),('CALL WIDE',n)
             g.click('.cbot >> text=הבא');n+=1;g.wait_for_timeout(60)
-        g.click('.cend >> text=נקבע ניסיון');g.click('#dr [type=submit]');g.wait_for_timeout(80);assert 'נועה' in g.inner_text('section:has(h2:text("ניסיון נקבע"))')
+        g.click('.cend >> text=נקבע ניסיון');g.click('#dr [type=submit]');g.wait_for_timeout(80);g.click('.tabs >> text=ניסיון');assert 'נועה' in g.inner_text('#trial')
         # שיחת חידוש
         go('clients');g.click('.cards .k:has-text("יצחק") .kf .bt');g.click('#dr >> text=ללוות אותי');g.wait_for_timeout(100)
         while g.query_selector('.cbot >> text=הבא'):
