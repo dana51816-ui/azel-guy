@@ -4,7 +4,7 @@ import base64,hashlib,pathlib
 s=pathlib.Path('src');w=pathlib.Path('web');(w/'m').mkdir(parents=True,exist_ok=True)
 r=lambda n:(s/n).read_text()
 css=r('style.css')
-for n in('slab','well','gold','red'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode((s/f'img/{n}.webp').read_bytes()).decode())
+for n in('slab','well','gold','red','marble','film','still'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode((s/f'img/{n}.webp').read_bytes()).decode())
 (w/'app.css').write_text(css)
 (w/'app.js').write_text('{\n'+r('data.js')+r('app.js').replace('/*WOW*/',r('wow.js')).replace('/*CARD*/',r('card.js'))+'}\n')
 base=r('data.js').split('const demo')[0].split('function demo')[0]
@@ -13,7 +13,7 @@ base=r('data.js').split('const demo')[0].split('function demo')[0]
 if not (w/'config.js').exists():(w/'config.js').write_text(r('config.js'))
 head=lambda t,p:f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{t}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#e0d9d1"><link rel="manifest" href="manifest.json"><link rel="icon" href="{p}icon-192.png"><link rel="apple-touch-icon" href="{p}icon-192.png">
+<title>{t}</title><meta name="robots" content="noindex"><meta name="theme-color" content="#8b1a2e"><link rel="manifest" href="manifest.json"><link rel="icon" href="{p}icon-192.png"><link rel="apple-touch-icon" href="{p}icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@200..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}app.css"></head>'''
 (w/'index.html').write_text(head('אצל גיא','')+'''<body>
@@ -24,7 +24,7 @@ head=lambda t,p:f'''<!DOCTYPE html>
 <script src="config.js"></script><script src="api.js"></script><script src="app.js"></script></body></html>''')
 (w/'m/index.html').write_text(head('דיווח שיעורים, אצל גיא','../')+'''<body class="t"><main id="t"></main>
 <script src="../config.js"></script><script src="../api.js"></script><script src="trainer.js"></script></body></html>''')
-mf=lambda n,p:'{"name":"%s","short_name":"אצל גיא","lang":"he","dir":"rtl","start_url":"./","display":"standalone","background_color":"#e0d9d1","theme_color":"#e0d9d1","icons":[{"src":"%sicon-192.png","sizes":"192x192","type":"image/png"},{"src":"%sicon-512.png","sizes":"512x512","type":"image/png"}]}'%(n,p,p)
+mf=lambda n,p:'{"name":"%s","short_name":"אצל גיא","lang":"he","dir":"rtl","start_url":"./","display":"standalone","background_color":"#8b1a2e","theme_color":"#8b1a2e","icons":[{"src":"%sicon-192.png","sizes":"192x192","type":"image/png"},{"src":"%sicon-512.png","sizes":"512x512","type":"image/png"}]}'%(n,p,p)
 (w/'manifest.json').write_text(mf('אצל גיא, ניהול',''));(w/'m/manifest.json').write_text(mf('אצל גיא, דיווח שיעורים','../'))
 files=['','index.html','app.css','config.js','api.js','app.js','m/','m/trainer.js']
 v=hashlib.sha256(b''.join((w/f).read_bytes() for f in files if f and not f.endswith('/'))).hexdigest()[:10]

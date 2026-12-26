@@ -35,10 +35,11 @@ const renewCard=(ed,id,size,paid,goal)=>{ed('clients',id,c=>{const L=c.card?left
 /* ---------- תמונת התקדמות למשפחה ---------- */
 const im=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=getComputedStyle(document.documentElement).getPropertyValue('--i-'+n).trim().replace(/^url\(["']?|["']?\)$/g,'')});
 const drawCard=async c=>{try{await Promise.all(['200','300','400','600'].map(w=>document.fonts.load(w+" 40px Assistant",'אב12')))}catch(x){}
- const[sl,we,go,rd]=await Promise.all(['slab','well','gold','red'].map(im)),W=1080,H=1350,k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d'),F=(w,s)=>{g.font=`${w} ${s}px Assistant,Arial,sans-serif`},T=(t,x,y,a='right',col='#1d1a19')=>{g.textAlign=a;g.fillStyle=col;g.fillText(t,x,y)};g.direction='rtl';
- g.fillStyle='#e0d9d1';g.fillRect(0,0,W,H);
+ const[sl,we,go,rd,ma]=await Promise.all(['slab','well','gold','red','marble'].map(im)),W=1080,H=1350,k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d'),F=(w,s)=>{g.font=`${w} ${s}px Assistant,Arial,sans-serif`},T=(t,x,y,a='right',col='#1d1a19')=>{g.textAlign=a;g.fillStyle=col;g.fillText(t,x,y)};g.direction='rtl';
+ {const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,'#a8283d');q.addColorStop(1,'#7a1326');g.fillStyle=q}g.fillRect(0,0,W,H);
  /* הלוח: תשעה חלקים, כמו ב-CSS */
  const X=-20,Y=-10,w=W+40,h=H-30,b=205,s=164,m=sl.width-2*s;[[0,s,X,b],[s,m,X+b,w-2*b],[s+m,s,X+w-b,b]].forEach(([sx,sw,dx,dw])=>[[0,s,Y,b],[s,m,Y+b,h-2*b],[s+m,s,Y+h-b,b]].forEach(([sy,sh,dy,dh])=>g.drawImage(sl,sx,sy,sw,sh,dx,dy,dw,dh)));
+ g.save();g.beginPath();g.roundRect(X+100,Y+100,w-200,h-200,55);g.clip();g.globalCompositeOperation='multiply';g.drawImage(ma,60,70,1400,1000*1.15);g.restore();
  const R=940,n=c.card.size,u=used(c),co=n<=6?n:n<=14?Math.ceil(n/2):n<=24?Math.ceil(n/3):10,p=Math.min(134,800/co),z=p*.82*1.82;let q=120;F(300,q);while(g.measureText(he(c)).width>560&&q>60){q-=6;F(300,q)}T(he(c),R,250);F(600,38);T('אצל גיא',140,236,'left');
  const at=i=>[R-p*(i%co+.5)-z/2,340+p*(Math.floor(i/co)+.5)-z/2];for(let i=0;i<n;i++)g.drawImage(we,...at(i),z,z);for(let i=u;i<n;i++)g.drawImage(n-u===1?rd:go,...at(i),z,z);
  const N=String(tot(c));F(200,250);T(N,R+6,990);const nw=g.measureText(N).width;F(400,54);T('שיעורים',R-nw-34,930);F(400,40);T('מאז שהתחלנו',R-nw-34,986,'right','#5f5854');

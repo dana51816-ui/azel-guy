@@ -20,6 +20,9 @@ with sync_playwright() as p:
         assert g.inner_text('#last .k >> nth=0 >> .kl')=='שיעור אחרון' and len(g.query_selector_all('.home .k.hot'))==1 and 'שיעורים' not in g.inner_text('.home')
         L=[x.inner_text() for x in g.query_selector_all('.home section:last-of-type .kl')];L=[int(x.split()[-1]) for x in L];assert L==sorted(L) and L,L
         g.click('.hd [data-a=pal]');g.fill('#pq','רחל');g.wait_for_timeout(60);assert 'רחל' in g.inner_text('#pr');g.keyboard.press('Escape')
+        # מה קורה בפועל: היום ואתמול, כולל מה שלא דווח
+        d=g.inner_text('#day');assert g.inner_text('.stg h1')=='ליצחק נשאר שיעור אחרון' and g.inner_text('#day .dl:has-text("ברוך") .ds')=='היה מצוין' and g.inner_text('#day .dl:has-text("אסתר") .ds')=='עוד לא דווח' and g.inner_text('#day .dl:has-text("אברהם") .ds')=='לא דווח',d
+        g.click('#day .dl:has-text("אברהם")');assert left()==8 and len(g.query_selector_all('.md i'))==4;g.click('.bk')
         # מי שמחכה: הודעה מוכנה, ו"דיברנו" מוריד את ההערה
         go('clients');g.click('#need .k:has-text("יעקב") .nt');assert 'יעקב' in g.input_value('#mt');S('now');g.click('#dr >> text=דיברנו');g.wait_for_timeout(80);assert 'היה לו קשה' not in g.inner_text('.home') and not g.is_visible('#dr')
         # נגיעה אחת מנקבת. ביטול אחד מחזיר גם את המועד הבא

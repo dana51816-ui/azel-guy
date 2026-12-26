@@ -24,9 +24,9 @@ t=t.split("if('serviceWorker'")[0];a=a.split(" if('serviceWorker'")[0]+"}\n"
 t=R(t,'<button class="bt p" type="submit">כניסה</button>','<button class="bt p" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
 base=r('data.js')
 css=r('style.css')
-for n in('slab','well','gold','red'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode(pathlib.Path(f'src/img/{n}.webp').read_bytes()).decode())
+for n in('slab','well','gold','red','marble','film','still'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode(pathlib.Path(f'src/img/{n}.webp').read_bytes()).decode())
 css+='''
-#sw{position:sticky;top:0;z-index:60;background:#e9e2db;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:#fbf8f5;color:var(--ink)}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
+#sw{position:sticky;top:0;z-index:60;background:#78142a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:#fff;color:#1d1a19}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
 #tw #t{min-height:0}#tw .lg0{min-height:calc(100dvh - 57px)}@media(min-width:821px){aside{top:57px!important;height:calc(100dvh - 57px)!important}}'''
 h='''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
