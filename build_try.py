@@ -1,5 +1,5 @@
 """גרסת התנסות בעמוד אחד: ניהול + מאמן, בלי מסד נתונים"""
-import base64,pathlib,re
+import pathlib,re
 r=lambda n:pathlib.Path('src/'+n).read_text()
 def scope(h,root):
     h=re.sub(r"document\.addEventListener\('(click|input|change|submit)'",root+r".addEventListener('\1'",h)
@@ -7,10 +7,10 @@ def scope(h,root):
 a=scope(r('app.js').replace('/*WOW*/',r('wow.js')).replace('/*CARD*/',r('card.js')),'MG').replace("$=s=>document.querySelector(s)","MG=document.getElementById('mg'),$=s=>MG.querySelector(s)",1)
 def R(h,x,y):
     assert h.count(x)==1,(h.count(x),x[:60]);return h.replace(x,y)
-a=R(a,"{const h=location.hash.slice(1),rec=API.ready&&API.fromLink();if(V[h])ui.v=h;S=demo();","{const h=location.hash.slice(1),rec=false;if(V[h])ui.v=h;S=demo();window.TRY_PULL=()=>pull();window.TRY_SW=()=>{ui.dr=null;ui.ph=null;ui.v='clients';try{history.replaceState(null,'','#clients')}catch(x){}S=blank();return setMode('real')};window.TRY_SAY=t=>toast(t);")
+a=R(a,"{const h=location.hash.slice(1),rec=API.ready&&API.fromLink();if(V[h])ui.v=h;S=demo();","{const h=location.hash.slice(1),rec=false;if(V[h])ui.v=h;S=demo();window.TRY_PULL=()=>pull();window.TRY_SW=()=>{ui.dr=null;ui.ph=null;ui.v='today';try{history.replaceState(null,'','#today')}catch(x){}S=blank();return setMode('real')};window.TRY_SAY=t=>toast(t);")
 a=R(a,"const appUrl=()=>new URL('m/',location.href.split('#')[0]).href;","const appUrl=()=>'(כאן יהיה הקישור לאפליקציה)';")
 a=R(a,"<b>${mode==='demo'?'הדגמה':'העסק של גיא'}</b>${mode==='demo'?'כל השמות והמספרים מומצאים':'נשמר ומשותף'}","<b>${window.REAL?'העסק של גיא':'הדגמה'}</b>${window.REAL?'נשמר בענן, פרטי':'כל השמות והמספרים מומצאים'}")
-a=R(a,"const s=set(),me=`<section style=\"display:grid;gap:12px\"><h2>החשבון</h2><p>${{owner:'כניסת בעלים, רואה הכול.',manager:'כניסת ניהול, רואה הכול.',sales:'כניסת מכירות, רואה פניות בלבד.'}[role]}</p>","const s=set(),me=!window.REAL?`<section style=\"display:grid;gap:12px\"><h2>הדגמה</h2><p>הכול מומצא, ונשמר רק בדפדפן הזה עד סוף היום. את המתאמנים האמיתיים מכניסים ב\"העסק האמיתי\", למעלה.</p><div class=\"row\">${bt('להתחיל מחדש','again')}</div></section>`:`<section style=\"display:grid;gap:12px\"><h2>גיבוי</h2><p>פעם בשבוע מורידים קובץ גיבוי ושומרים אותו במקום פרטי. ממנו מעבירים אחר כך לגרסה המלאה.</p>")
+a=R(a,"const s=set(),me=`<section class=\"box\"><h2>החשבון</h2><p>${{owner:'כניסת בעלים, רואה הכול.',manager:'כניסת ניהול, רואה הכול.',sales:'כניסת מכירות, רואה פניות בלבד.'}[role]}</p>","const s=set(),me=!window.REAL?`<section class=\"box\"><h2>הדגמה</h2><p>הכול מומצא, ונשמר רק בדפדפן הזה עד סוף היום. את המתאמנים האמיתיים מכניסים ב\"העסק האמיתי\", למעלה.</p><div class=\"row\">${bt('להתחיל מחדש','again')}</div></section>`:`<section class=\"box\"><h2>גיבוי</h2><p>פעם בשבוע מורידים קובץ גיבוי ושומרים אותו במקום פרטי. ממנו מעבירים אחר כך לגרסה המלאה.</p>")
 a=R(a,"${bt('החלפת סיסמה','pass')}${bt('יציאה','out')}","")
 a=R(a,"mode==='real'&&id!=='guy'?access(t,id)","mode==='real'&&id!=='guy'&&!window.REAL?access(t,id)")
 a=R(a,"a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`azel-guy-${D()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}","nm=`azel-guy-${D()}.json`;(async()=>{try{const d=await window.claude?.use?.('downloads');if(!d)throw 0;await d.save({filename:nm,data:b})}catch(x){toast('הקובץ לא נשמר. לנסות שוב מהמחשב')}})()}")
@@ -24,10 +24,9 @@ t=t.split("if('serviceWorker'")[0];a=a.split(" if('serviceWorker'")[0]+"}\n"
 t=R(t,'<button class="bt p" type="submit">כניסה</button>','<button class="bt p" type="submit">כניסה</button><p>לניסיון: טלפון <b dir="ltr">0520000001</b>, סיסמה <b dir="ltr">482615</b></p>')
 base=r('data.js')
 css=r('style.css')
-for n in('slab','well','gold','red','marble','film','still'):css=css.replace(f'%{n}%','data:image/webp;base64,'+base64.b64encode(pathlib.Path(f'src/img/{n}.webp').read_bytes()).decode())
 css+='''
-#sw{position:sticky;top:0;z-index:60;background:#78142a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:99px;font-weight:500;color:var(--mut);white-space:nowrap}#sw [aria-pressed=true]{background:#fff;color:#1d1a19}#mg[hidden],#tw[hidden]{display:none}#sw span{color:var(--mut);white-space:nowrap}#sw i{width:1px;height:22px;background:var(--line);margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
-#tw #t{min-height:0}#tw .lg0{min-height:calc(100dvh - 57px)}@media(min-width:821px){aside{top:57px!important;height:calc(100dvh - 57px)!important}}'''
+#sw{position:sticky;top:0;z-index:60;background:#15181d;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 10px}#sw button{min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;color:#c9ced6;white-space:nowrap}#sw [aria-pressed=true]{background:#fff;color:#15181d}#mg[hidden],#tw[hidden]{display:none}#sw span{color:#c9ced6;white-space:nowrap}#sw i{width:1px;height:22px;background:#ffffff40;margin:0 6px}#sw.wait [data-w=real]{opacity:.5}
+#tw #t{min-height:0}#tw .lg0{min-height:calc(100dvh - 54px)}@media(min-width:821px){aside{top:54px!important;height:calc(100dvh - 54px)!important}}'''
 h='''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>אצל גיא</title>

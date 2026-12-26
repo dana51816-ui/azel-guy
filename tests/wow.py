@@ -9,22 +9,36 @@ with sync_playwright() as p:
     for w,h in SIZES:
         g=b.new_page(viewport={'width':w,'height':h});g.set_default_timeout(5000);er=[];g.on('pageerror',lambda e:er.append(str(e)));g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(400)
         S=lambda n:g.screenshot(path=f'/tmp/w_{n}_{w}.png')
-        go=lambda v:(g.evaluate(f"location.hash='{'biz' if v!='biz' else 'leads'}'"),g.wait_for_timeout(50),g.evaluate(f"location.hash='{v}'"),g.wait_for_timeout(120))
-        card=lambda n:(go('clients'),g.click(f'#mg .cov[aria-label*="{n}"]'),g.wait_for_timeout(60))
+        go=lambda v:(g.evaluate(f"location.hash='{'more' if v!='more' else 'leads'}'"),g.wait_for_timeout(50),g.evaluate(f"location.hash='{v}'"),g.wait_for_timeout(120))
+        card=lambda n:(go('clients'),g.click(f'#mg .cards .cov[aria-label*="{n}"]'),g.wait_for_timeout(60))
         # כמה נשאר: המשפט, הכדורים והתיאור לקורא מסך חייבים להסכים
         def left(r='#mg .cp .big'):
             x=g.inner_text(r+' .kl');n=0 if x=='נגמרה' else 1 if x=='שיעור אחרון' else int(x.split()[-1]);assert len(g.query_selector_all(r+' i.g:not(.nw),'+r+' i.r:not(.nw)'))==n and f'נשארו {n} מתוך' in g.get_attribute(r+' .ws','aria-label'),x;return n
         S('home')
-        # כל לקוח פעם אחת. השיעור האחרון ראשון, אחריו נגמרה, ובהמשך מהמעט להרבה
-        names=[x.inner_text() for x in g.query_selector_all('.home .kn')];assert len(names)==12==len(set(names)) and names[0].startswith('יצחק') and names[1].startswith('מרים'),names
-        assert g.inner_text('#last .k >> nth=0 >> .kl')=='שיעור אחרון' and len(g.query_selector_all('.home .k.hot'))==1 and 'שיעורים' not in g.inner_text('.home')
-        L=[x.inner_text() for x in g.query_selector_all('.home section:last-of-type .kl')];L=[int(x.split()[-1]) for x in L];assert L==sorted(L) and L,L
-        g.click('.hd [data-a=pal]');g.fill('#pq','רחל');g.wait_for_timeout(60);assert 'רחל' in g.inner_text('#pr');g.keyboard.press('Escape')
-        # מה קורה בפועל: היום ואתמול, כולל מה שלא דווח
-        d=g.inner_text('#day');assert g.inner_text('.stg h1')=='ליצחק נשאר שיעור אחרון' and g.inner_text('#day .dl:has-text("ברוך") .ds')=='היה מצוין' and g.inner_text('#day .dl:has-text("אסתר") .ds')=='עוד לא דווח' and g.inner_text('#day .dl:has-text("אברהם") .ds')=='לא דווח',d
-        g.click('#day .dl:has-text("אברהם")');assert left()==8 and len(g.query_selector_all('.md i'))==4;g.click('.bk')
+        # היום: המספרים למעלה זהים למה שנפתח בלחיצה, עד 7 משימות, ומה קורה בפועל
+        assert g.inner_text('#mg .ph h1')=='היום' and len(g.query_selector_all('#need .ld'))==7
+        for i,k in enumerate(('נגמרת',None,'לא דווח','לא שולם')):
+            go('today');n=int(g.inner_text(f'.ti >> nth={i} >> b'));g.click(f'.ti >> nth={i}')
+            if k:assert k in g.inner_text('.tabs [aria-pressed=true]') and len(g.query_selector_all('.cards .k'))==n>0,(k,n)
+            else:assert g.inner_text('#mg .ph h1')=='פניות' and n>0
+        go('today');d=g.inner_text('#day');assert g.inner_text('#day .dl:has-text("ברוך") .ds')=='היה מצוין' and g.inner_text('#day .dl:has-text("אסתר") .ds')=='עוד לא דווח' and g.inner_text('#day .dl:has-text("אברהם") .ds')=='לא דווח',d
+        g.click('#day .dl:has-text("אברהם")');assert left()==8 and len(g.query_selector_all('.md i'))==4 and 'היום' in g.inner_text('.bk');g.click('.bk');assert g.inner_text('#mg .ph h1')=='היום'
+        # כל תחום נמצא בתפריט, ומסומן כשנמצאים בו
+        nav='#side .nv:not(.sch)' if w>820 else '#bar button';assert [x.inner_text().split('\n')[0].strip() for x in g.query_selector_all(nav)]==(['היום','מתאמנים','פניות','מאמנים','כסף','קמפיין','טיפים','הגדרות'] if w>820 else ['היום','מתאמנים','פניות','מאמנים','עוד'])
+        for v,ti in (('today','היום'),('clients','מתאמנים'),('leads','פניות'),('team','מאמנים'),('money','כסף'),('growth','קמפיין'),('content','טיפים'),('settings','הגדרות')):
+            go(v);assert g.inner_text('#mg .ph h1')==ti and g.inner_text(nav+'[aria-current=page]').split('\n')[0].strip()==(ti if w>820 or v in('today','clients','leads','team') else 'עוד')
+        # מתאמנים: כל אחד פעם אחת, שיעור אחרון ראשון, נגמרה, ואז מהמעט להרבה
+        go('clients');names=[x.inner_text() for x in g.query_selector_all('.cards .kn')];assert len(names)==12==len(set(names)) and names[0].startswith('יצחק') and names[1].startswith('מרים'),names
+        assert g.inner_text('.cards .k >> nth=0 >> .kl')=='שיעור אחרון' and len(g.query_selector_all('.cards .k.hot'))==1
+        L=[int(x.inner_text().split()[-1]) for x in g.query_selector_all('.cards .kl')[2:]];assert L==sorted(L) and L,L
+        g.fill('#cq','רחל');assert len(g.query_selector_all('.cards .k'))==1;g.fill('#cq','');g.select_option('#ftr','t1');assert len(g.query_selector_all('.cards .k'))==3
+        go('team');g.click('.tr:has-text("יוסי") >> text=המתאמנים שלו');assert len(g.query_selector_all('.cards .k'))==2 and g.input_value('#ftr')=='t2'
+        go('team');g.click('.tabs >> text=שכר');assert 'לתשלום' in g.inner_text('main');g.click('.tabs >> text=הסטודיו');assert 'רמת השרון' in g.inner_text('main')
+        # צבע: נבחר, ונשמר
+        go('more');g.click('.hus >> text=אלמוג');assert g.evaluate("document.documentElement.dataset.hue+localStorage['azel.hue']")=='coral"coral"';S('coral');g.click('.hus >> text=ים')
+        go('today');g.keyboard.press('Control+k');g.fill('#pq','רחל');g.wait_for_timeout(60);assert 'רחל' in g.inner_text('#pr');g.keyboard.press('Escape')
         # מי שמחכה: הודעה מוכנה, ו"דיברנו" מוריד את ההערה
-        go('clients');g.click('#need .k:has-text("יעקב") .nt');assert 'יעקב' in g.input_value('#mt');S('now');g.click('#dr >> text=דיברנו');g.wait_for_timeout(80);assert 'היה לו קשה' not in g.inner_text('.home') and not g.is_visible('#dr')
+        go('clients');g.click('.cards .k:has-text("יעקב") .nt');assert 'יעקב' in g.input_value('#mt');S('now');g.click('#dr >> text=דיברנו');g.wait_for_timeout(80);assert 'היה לו קשה' not in g.inner_text('.cards') and not g.is_visible('#dr')
         # נגיעה אחת מנקבת. ביטול אחד מחזיר גם את המועד הבא
         card('רחל');assert left()==3
         if h<700:
@@ -32,7 +46,7 @@ with sync_playwright() as p:
         g.click('.cp .fc .f3');g.wait_for_timeout(80);assert left()==2 and 'נוקב. נשארו 2' in g.inner_text('.pp') and g.query_selector('.ws i.nw')
         g.click('.pp .seg button >> nth=2');assert g.query_selector('.pp .seg [aria-pressed=true]');S('done');g.click('text=טעות? לבטל');g.wait_for_timeout(80);assert left()==3 and g.query_selector('.cp .fc')
         # קשה: עוד שורה אחת, לא חובה, והלקוח עובר ל"מחכים לך"
-        g.click('.cp .fc .f1');assert left()==3;g.fill('#pn','התעייפה');g.click('.pp >> text="לנקב"');g.wait_for_timeout(80);assert left()==2 and '"התעייפה"' in g.inner_text('.cp');g.click('text=סיימתי');assert 'היה לה קשה' in g.inner_text('#need .k:has-text("רחל")')
+        g.click('.cp .fc .f1');assert left()==3;g.fill('#pn','התעייפה');g.click('.pp >> text="לנקב"');g.wait_for_timeout(80);assert left()==2 and '"התעייפה"' in g.inner_text('.cp');g.click('text=סיימתי');assert 'היה לה קשה' in g.inner_text('.cards .k:has-text("רחל")')
         # באותו יום לא מנקבים פעמיים בטעות
         card('רחל');assert not g.query_selector('.fc') and 'כבר נוקב' in g.inner_text('.pp');g.click('text=היה עוד שיעור');assert g.query_selector('.fc')
         g.click('.pp .tx');g.fill('#pd',g.evaluate("(()=>{const d=new Date();d.setDate(d.getDate()+3);return d.toISOString().slice(0,10)})()"));assert g.evaluate("document.querySelector('#pd').validity.rangeOverflow")
@@ -55,7 +69,7 @@ with sync_playwright() as p:
             g.click('.cbot >> text=הבא');n+=1;g.wait_for_timeout(60)
         g.click('.cend >> text=נקבע ניסיון');g.click('#dr [type=submit]');g.wait_for_timeout(80);assert 'נועה' in g.inner_text('section:has(h2:text("ניסיון נקבע"))')
         # שיחת חידוש
-        go('clients');g.click('#last .k:has-text("יצחק") .kf .bt.d');g.click('#dr >> text=ללוות אותי');g.wait_for_timeout(100)
+        go('clients');g.click('.cards .k:has-text("יצחק") .kf .bt');g.click('#dr >> text=ללוות אותי');g.wait_for_timeout(100)
         while g.query_selector('.cbot >> text=הבא'):
             c=g.query_selector_all('.cch button')
             if c:c[1].click()
@@ -72,7 +86,7 @@ with sync_playwright() as p:
         g.click('#tw .bk');tc();g.wait_for_timeout(60);n0=13-tn();g.click('#tw .fc .f3');g.wait_for_timeout(60);g.click('#tw .seg button >> nth=1');g.select_option('#tw #pw',index=1);assert g.query_selector('#tw a.bt');g.click('#tw >> text=סיימתי');g.wait_for_timeout(200);assert q()==0
         r=g.evaluate("(async()=>{const h=await AZEL_API.rpc('trainer_home',{token:JSON.parse(localStorage['azel.t.tok'])});return h.clients.find(c=>c.name.startsWith('יצחק'))})()");assert len(r['log'])==n0+1 and r['log'][-1]['hw'] and r['next'],r
         tc();assert 'כבר נוקב' in g.inner_text('#tw .pp');S('tcard');g.click('#sw >> text=גיא')
-        for v in ['clients','leads','biz','team','growth','content','money','settings']:
+        for v in ['today','clients','leads','more','team','growth','content','money','settings']:
             go(v);s=g.evaluate('document.documentElement.scrollWidth');assert s<=w,('WIDE',v,s)
             sm=g.evaluate("[...document.querySelectorAll('#mg button,#mg a,#mg input:not([type=checkbox]),#mg select')].map(x=>[x.getBoundingClientRect(),x]).filter(([r])=>r.width&&r.height&&r.height<43.5).map(([r,x])=>x.innerText||x.id)");assert not sm,(v,sm)
         print(w,'OK',er);assert not er

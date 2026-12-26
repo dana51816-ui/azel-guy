@@ -33,17 +33,13 @@ const callA={call(k,id){$('#ts').innerHTML='';CL={k,id,i:0,t:Date.now(),mv:1};ui
 const renewCard=(ed,id,size,paid,goal)=>{ed('clients',id,c=>{const L=c.card?left(c):0;if(c.card)c.past.push({...c.card,end:D(),out:'renewed',log:c.log});c.log=[];if(goal)c.goal=goal;c.status='active';openCard(c,size,paid);if(L>0)c.card.size+=L});feed(ed,`${S.clients[id].name} ${G(S.clients[id].g,'חידש','חידשה')} כרטיסייה`)};
 
 /* ---------- תמונת התקדמות למשפחה ---------- */
-const im=n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=getComputedStyle(document.documentElement).getPropertyValue('--i-'+n).trim().replace(/^url\(["']?|["']?\)$/g,'')});
-const drawCard=async c=>{try{await Promise.all(['200','300','400','600'].map(w=>document.fonts.load(w+" 40px Assistant",'אב12')))}catch(x){}
- const[sl,we,go,rd,ma]=await Promise.all(['slab','well','gold','red','marble'].map(im)),W=1080,H=1350,k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d'),F=(w,s)=>{g.font=`${w} ${s}px Assistant,Arial,sans-serif`},T=(t,x,y,a='right',col='#1d1a19')=>{g.textAlign=a;g.fillStyle=col;g.fillText(t,x,y)};g.direction='rtl';
- {const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,'#a8283d');q.addColorStop(1,'#7a1326');g.fillStyle=q}g.fillRect(0,0,W,H);
- /* הלוח: תשעה חלקים, כמו ב-CSS */
- const X=-20,Y=-10,w=W+40,h=H-30,b=205,s=164,m=sl.width-2*s;[[0,s,X,b],[s,m,X+b,w-2*b],[s+m,s,X+w-b,b]].forEach(([sx,sw,dx,dw])=>[[0,s,Y,b],[s,m,Y+b,h-2*b],[s+m,s,Y+h-b,b]].forEach(([sy,sh,dy,dh])=>g.drawImage(sl,sx,sy,sw,sh,dx,dy,dw,dh)));
- g.save();g.beginPath();g.roundRect(X+100,Y+100,w-200,h-200,55);g.clip();g.globalCompositeOperation='multiply';g.drawImage(ma,60,70,1400,1000*1.15);g.restore();
- const R=940,n=c.card.size,u=used(c),co=n<=6?n:n<=14?Math.ceil(n/2):n<=24?Math.ceil(n/3):10,p=Math.min(134,800/co),z=p*.82*1.82;let q=120;F(300,q);while(g.measureText(he(c)).width>560&&q>60){q-=6;F(300,q)}T(he(c),R,250);F(600,38);T('אצל גיא',140,236,'left');
- const at=i=>[R-p*(i%co+.5)-z/2,340+p*(Math.floor(i/co)+.5)-z/2];for(let i=0;i<n;i++)g.drawImage(we,...at(i),z,z);for(let i=u;i<n;i++)g.drawImage(n-u===1?rd:go,...at(i),z,z);
- const N=String(tot(c));F(200,250);T(N,R+6,990);const nw=g.measureText(N).width;F(400,54);T('שיעורים',R-nw-34,930);F(400,40);T('מאז שהתחלנו',R-nw-34,986,'right','#5f5854');
- if(c.goal){let s=44;F(400,s);while(g.measureText('בדרך: '+c.goal).width>800&&s>26){s-=2;F(400,s)}T('בדרך: '+c.goal,R,1110)}
+const drawCard=async c=>{try{await Promise.all(['400','600','800'].map(w=>document.fonts.load(w+" 40px Assistant",'אב12')))}catch(x){}
+ const W=1080,H=1350,k=document.createElement('canvas');k.width=W;k.height=H;const g=k.getContext('2d'),AC=getComputedStyle(document.documentElement).getPropertyValue('--act').trim()||'#0b6b66',F=(w,s)=>{g.font=`${w} ${s}px Assistant,Arial,sans-serif`},T=(t,x,y,a='right',col='#15181d')=>{g.textAlign=a;g.fillStyle=col;g.fillText(t,x,y)};g.direction='rtl';
+ g.fillStyle=AC;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.beginPath();g.roundRect(60,60,W-120,H-120,56);g.fill();
+ const R=950,n=c.card.size,u=used(c),co=n<=6?n:n<=14?Math.ceil(n/2):n%10===0?10:n<=24?Math.ceil(n/3):10,p=Math.min(140,820/co);let q=130;F(800,q);while(g.measureText(he(c)).width>560&&q>60){q-=6;F(800,q)}T(he(c),R,250);F(600,40);T('אצל גיא',130,236,'left',AC);
+ g.textBaseline='middle';for(let i=0;i<n;i++){const x=R-p*(i%co+.5),y=350+p*(Math.floor(i/co)+.5),r=p*.4,on=i<u;g.beginPath();g.arc(x,y,r,0,7);if(on){g.fillStyle=AC;g.fill();g.strokeStyle='#fff';g.lineWidth=r*.17;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x-r*.38,y+r*.04);g.lineTo(x-r*.08,y+r*.34);g.lineTo(x+r*.42,y-r*.3);g.stroke()}else{g.strokeStyle='#c4cad3';g.lineWidth=4;g.stroke()}}g.textBaseline='alphabetic';
+ const N=String(tot(c));F(800,230);T(N,R+6,1000);const nw=g.measureText(N).width;F(600,56);T('שיעורים',R-nw-34,935);F(400,42);T('מאז שהתחלנו',R-nw-34,992,'right','#59616d');
+ if(c.goal){let s=46;F(400,s);while(g.measureText('בדרך: '+c.goal).width>820&&s>26){s-=2;F(400,s)}T('בדרך: '+c.goal,R,1130)}
  return k};
 const cardA={async pic(id){$('#ts').innerHTML='';const c=S.clients[id],k=await drawCard(c),url=k.toDataURL('image/png'),o=$('#pic');o.hidden=false;o.innerHTML=`<div><img src="${url}" alt="כרטיס ההתקדמות של ${e(c.name)}"><div class="row">${bt('שיתוף','share','p')}${bt('סגירה','px0')}</div><p class="s">אפשר גם לחיצה ארוכה על התמונה כדי לשמור או לשלוח.</p></div>`;cardA.k=k;cardA.n=he(c)},
  px0(){$('#pic').hidden=true;$('#pic').innerHTML=''},
